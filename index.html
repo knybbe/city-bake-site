@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Access</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e5e7eb' stroke-width='2'%3E%3Crect x='4' y='11' width='16' height='10' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E">
+<style id="gate-style">
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    min-height: 100%;
+    background: #0a0e14;
+    color: #eef2f7;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  #gate-root {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background:
+      radial-gradient(640px 420px at 50% 18%, rgba(56, 139, 253, 0.14), transparent 70%),
+      #0a0e14;
+  }
+  #gate-card {
+    width: min(100%, 360px);
+    padding: 28px 24px 24px;
+    border-radius: 18px;
+    background: rgba(18, 24, 34, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.52);
+    backdrop-filter: blur(18px);
+  }
+  #gate-icon {
+    width: 42px;
+    height: 42px;
+    margin: 0 auto 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #d7e0ea;
+  }
+  #gate-title {
+    margin: 0 0 6px;
+    font-size: 20px;
+    font-weight: 700;
+    text-align: center;
+    letter-spacing: -0.01em;
+  }
+  #gate-sub {
+    margin: 0 0 20px;
+    font-size: 13px;
+    line-height: 1.4;
+    color: #93a1b5;
+    text-align: center;
+  }
+  #gate-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .gate-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .gate-field label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #b4c0d0;
+  }
+  .gate-field input {
+    width: 100%;
+    height: 42px;
+    padding: 0 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(10, 14, 20, 0.72);
+    color: #eef2f7;
+    font-size: 14px;
+    outline: none;
+  }
+  .gate-field input:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.28);
+  }
+  .gate-remember {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    color: #b4c0d0;
+    user-select: none;
+    cursor: pointer;
+  }
+  .gate-remember input {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: #3b82f6;
+  }
+  #gate-submit {
+    margin-top: 4px;
+    height: 42px;
+    border: 0;
+    border-radius: 10px;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  #gate-submit:hover:not(:disabled) { background: #1d4ed8; }
+  #gate-submit:disabled { opacity: 0.65; cursor: wait; }
+  #gate-error {
+    margin: 2px 0 0;
+    min-height: 18px;
+    font-size: 12.5px;
+    line-height: 1.35;
+    color: #fca5a5;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<main id="gate-root">
+  <section id="gate-card" aria-labelledby="gate-title">
+    <div id="gate-icon" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="4" y="11" width="16" height="10" rx="2"/>
+        <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+      </svg>
+    </div>
+    <h1 id="gate-title">Private Access</h1>
+    <p id="gate-sub">Enter your email and personal access code.</p>
+    <form id="gate-form">
+      <div class="gate-field">
+        <label for="gate-email">Email</label>
+        <input id="gate-email" name="email" type="email" autocomplete="email" required>
+      </div>
+      <div class="gate-field">
+        <label for="gate-code">Personal code</label>
+        <input id="gate-code" name="code" type="password" autocomplete="current-password" required>
+      </div>
+      <label class="gate-remember">
+        <input id="gate-remember" type="checkbox" checked>
+        <span>Remember on this device</span>
+      </label>
+      <button id="gate-submit" type="submit">Unlock</button>
+      <p id="gate-error" role="alert"></p>
+    </form>
+  </section>
+</main>
+<script type="module">
+  const STORE_KEY = "gate:v1";
+  const DEFAULT_API = "https://city-bake-edge.knybbe.workers.dev";
+  const isLocal = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+  const apiBase = (() => {
+    if (isLocal) {
+      const ov = new URLSearchParams(location.search).get("unlock_url");
+      if (ov) return ov.replace(/\/+$/, "");
+    }
+    return DEFAULT_API;
+  })();
+
+  const rootEl = document.getElementById("gate-root");
+  const styleEl = document.getElementById("gate-style");
+  const formEl = document.getElementById("gate-form");
+  const emailEl = document.getElementById("gate-email");
+  const codeEl = document.getElementById("gate-code");
+  const rememberEl = document.getElementById("gate-remember");
+  const submitEl = document.getElementById("gate-submit");
+  const errorEl = document.getElementById("gate-error");
+
+  const origFetch = window.fetch.bind(window);
+  const OrigWorker = window.Worker;
+  const baseUrl = new URL("./", location.href);
+  const basePath = baseUrl.pathname;
+  const createdBlobs = [];
+  let booted = false;
+
+  function setError(msg) {
+    if (errorEl) errorEl.textContent = msg || "";
+  }
+
+  function b64ToBytes(b64) {
+    const bin = atob(b64);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  function normRel(rawPath) {
+    let p = rawPath.replace(/^\.\//, "").replace(/^\/+/, "");
+    const parts = [];
+    for (const seg of p.split("/")) {
+      if (!seg || seg === ".") continue;
+      if (seg === "..") parts.pop();
+      else parts.push(seg);
+    }
+    return parts.join("/") || "index.html";
+  }
+
+  function matchKey(inputUrl, index) {
+    try {
+      const u = new URL(inputUrl, location.href);
+      if (u.origin !== baseUrl.origin) return null;
+      if (!u.pathname.startsWith(basePath)) return null;
+      const rel = normRel(decodeURIComponent(u.pathname.slice(basePath.length)));
+      return Object.prototype.hasOwnProperty.call(index, rel) ? rel : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function resolveFromDir(dirRel, spec) {
+    const joined = dirRel ? dirRel + "/" + spec : spec;
+    return normRel(joined);
+  }
+
+  async function importKey(b64) {
+    const raw = b64ToBytes(b64);
+    if (raw.length !== 32) throw new Error("Invalid key");
+    return crypto.subtle.importKey("raw", raw, { name: "AES-GCM" }, false, ["decrypt"]);
+  }
+
+  async function openEnvelope(cryptoKey, buf) {
+    const bytes = new Uint8Array(buf);
+    if (bytes.length < 28) throw new Error("Corrupted payload");
+    const iv = bytes.slice(0, 12);
+    const body = bytes.slice(12);
+    const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, cryptoKey, body);
+    return new Uint8Array(plain);
+  }
+
+  function makeBlob(bytes, type) {
+    const u = URL.createObjectURL(new Blob([bytes], { type }));
+    createdBlobs.push(u);
+    return u;
+  }
+
+  async function bootApp(session) {
+    if (booted) return;
+    const cryptoKey = await importKey(session.bundleKey);
+    const mRes = await origFetch(new URL("manifest.enc", baseUrl).href, { cache: "no-store" });
+    if (!mRes.ok) throw new Error("Manifest unavailable");
+    const manifestBytes = await openEnvelope(cryptoKey, await mRes.arrayBuffer());
+    const manifest = JSON.parse(new TextDecoder().decode(manifestBytes));
+
+    const fileCache = new Map();
+    const decryptFile = (rel) => {
+      if (!fileCache.has(rel)) {
+        const entry = manifest[rel];
+        if (!entry) return Promise.reject(new Error("Missing entry"));
+        const p = origFetch(new URL(entry.f, baseUrl).href)
+          .then((r) => {
+            if (!r.ok) throw new Error("Asset fetch failed");
+            return r.arrayBuffer();
+          })
+          .then((ab) => openEnvelope(cryptoKey, ab))
+          .catch((err) => {
+            fileCache.delete(rel);
+            throw err;
+          });
+        fileCache.set(rel, p);
+      }
+      return fileCache.get(rel);
+    };
+
+    const decryptText = async (rel) => new TextDecoder().decode(await decryptFile(rel));
+
+    const moduleBlobCache = new Map();
+    const compileModule = async (rel) => {
+      if (moduleBlobCache.has(rel)) return moduleBlobCache.get(rel);
+      const pending = (async () => {
+        const dir = rel.includes("/") ? rel.slice(0, rel.lastIndexOf("/")) : "";
+        let src = await decryptText(rel);
+
+        // Find static/dynamic relative JS imports and compile them first.
+        const deps = new Set();
+        const staticRe = /\b(?:import|export)\s+(?:[^;"']*?\s+from\s+)?(["'])(\.\.?\/[^"']+)\1/g;
+        const dynRe = /\bimport\s*\(\s*(["'])(\.\.?\/[^"']+)\1\s*\)/g;
+        for (const re of [staticRe, dynRe]) {
+          let m;
+          while ((m = re.exec(src)) !== null) {
+            const target = resolveFromDir(dir, m[2]);
+            if (Object.prototype.hasOwnProperty.call(manifest, target)) deps.add(m[2]);
+          }
+        }
+        const resolved = new Map();
+        for (const spec of deps) {
+          resolved.set(spec, await compileModule(resolveFromDir(dir, spec)));
+        }
+
+        src = src.replace(
+          /\b((?:import|export)\s+(?:[^;"']*?\s+from\s+)?)(["'])(\.\.?\/[^"']+)\2/g,
+          (all, head, q, spec) => (resolved.has(spec) ? head + q + resolved.get(spec) + q : all),
+        );
+        src = src.replace(
+          /\b(import\s*\(\s*)(["'])(\.\.?\/[^"']+)\2(\s*\))/g,
+          (all, head, q, spec, tail) => (resolved.has(spec) ? head + q + resolved.get(spec) + q + tail : all),
+        );
+        src = src.replace(
+          /new\s+URL\(\s*(["'])(\.\.?\/[^"']+)\1\s*,\s*import\.meta\.url\s*\)/g,
+          (all, q, spec) => {
+            const target = resolveFromDir(dir, spec);
+            return "new URL(" + JSON.stringify(new URL(target, baseUrl).href) + ")";
+          },
+        );
+        src = src.replace(
+          /new\s+URL\(\s*(["'])([^"':]+)\1\s*,\s*import\.meta\.url\s*\)/g,
+          (all, q, spec) => {
+            const target = resolveFromDir(dir, spec);
+            return "new URL(" + JSON.stringify(new URL(target, baseUrl).href) + ")";
+          },
+        );
+        return makeBlob(new TextEncoder().encode(src), "text/javascript; charset=utf-8");
+      })();
+      moduleBlobCache.set(rel, pending);
+      return pending;
+    };
+
+    // Pre-decrypt small background worker scripts so new Worker(...) stays synchronous.
+    const workerBlobs = new Map();
+    const workerKeys = Object.keys(manifest).filter((k) => k.endsWith("-worker.js") && !k.includes("/"));
+    await Promise.all(
+      workerKeys.map(async (wk) => {
+        try {
+          let code = await decryptText(wk);
+          code = code.replace(
+            /new\s+URL\(\s*(["'])(\.\.?\/[^"']+)\1\s*,\s*import\.meta\.url\s*\)/g,
+            (_all, _q, spec) => "new URL(" + JSON.stringify(new URL(normRel(spec), baseUrl).href) + ")",
+          );
+          workerBlobs.set(wk, makeBlob(new TextEncoder().encode(code), "text/javascript; charset=utf-8"));
+        } catch {}
+      }),
+    );
+
+    // Install fetch wrapper for same-origin encrypted entries only.
+    window.fetch = async (input, init) => {
+      const rawUrl = typeof input === "string" ? input : input instanceof URL ? input.href : input?.url || "";
+      if (rawUrl && !rawUrl.startsWith("blob:") && !rawUrl.startsWith("data:")) {
+        const key = matchKey(rawUrl, manifest);
+        if (key) {
+          const bytes = await decryptFile(key);
+          return new Response(bytes, {
+            status: 200,
+            headers: { "Content-Type": manifest[key].t },
+          });
+        }
+      }
+      return origFetch(input, init);
+    };
+
+    // Install Worker wrapper for same-origin pre-decrypted worker scripts.
+    window.Worker = class GateWorker extends OrigWorker {
+      constructor(scriptUrl, options) {
+        const raw = scriptUrl instanceof URL ? scriptUrl.href : String(scriptUrl);
+        const key = matchKey(raw, manifest);
+        if (key && workerBlobs.has(key)) {
+          super(workerBlobs.get(key), options);
+          return;
+        }
+        super(scriptUrl, options);
+      }
+    };
+
+    const lockFn = async () => {
+      try { window.__mp?.disconnect?.(); } catch {}
+      try { localStorage.removeItem(STORE_KEY); } catch {}
+      try {
+        if ("caches" in window) {
+          const ks = await caches.keys();
+          await Promise.all(ks.map((k) => caches.delete(k)));
+        }
+      } catch {}
+      try {
+        if (indexedDB.databases) {
+          const dbs = await indexedDB.databases();
+          await Promise.all(
+            dbs
+              .filter((d) => d.name && /gate/i.test(d.name))
+              .map((d) => new Promise((r) => { const req = indexedDB.deleteDatabase(d.name); req.onsuccess = req.onerror = req.onblocked = () => r(); })),
+          );
+        }
+      } catch {}
+      for (const u of createdBlobs) {
+        try { URL.revokeObjectURL(u); } catch {}
+      }
+      location.reload();
+    };
+
+    window.__gate = {
+      mpToken: session.mpToken || "",
+      label: session.label || "Driver",
+      workerUrl: apiBase,
+      lock: lockFn,
+    };
+
+    // Decrypt HTML shell and mount it into the live document.
+    const html = await decryptText("index.html");
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    document.title = doc.title || "App";
+
+    const scripts = [...doc.querySelectorAll('script[type="module"]')];
+    const styles = [...doc.querySelectorAll("style")];
+
+    if (rootEl) rootEl.remove();
+    if (styleEl) styleEl.remove();
+    for (const s of styles) document.head.appendChild(document.importNode(s, true));
+    for (const node of [...doc.body.childNodes]) {
+      if (node.nodeType === 1 && node.tagName === "SCRIPT") continue;
+      document.body.appendChild(document.importNode(node, true));
+    }
+
+    // Rewrite and execute module scripts from the decrypted HTML via Blob URLs.
+    for (const s of scripts) {
+      let code = s.textContent || "";
+      if (!code.trim()) continue;
+      code = code.replace(/navigator\.serviceWorker\.register\([^;]*;/g, "");
+      const specs = new Set();
+      const staticRe = /\b(?:import|export)\s+(?:[^;"']*?\s+from\s+)?(["'])(\.\.?\/[^"']+)\1/g;
+      const dynRe = /\bimport\s*\(\s*(["'])(\.\.?\/[^"']+)\1\s*\)/g;
+      for (const re of [staticRe, dynRe]) {
+        let m;
+        while ((m = re.exec(code)) !== null) {
+          const target = normRel(m[2]);
+          if (Object.prototype.hasOwnProperty.call(manifest, target)) specs.add(m[2]);
+        }
+      }
+      const map = new Map();
+      for (const spec of specs) {
+        map.set(spec, await compileModule(normRel(spec)));
+      }
+      code = code.replace(
+        /\b((?:import|export)\s+(?:[^;"']*?\s+from\s+)?)(["'])(\.\.?\/[^"']+)\2/g,
+        (all, head, q, spec) => (map.has(spec) ? head + q + map.get(spec) + q : all),
+      );
+      code = code.replace(
+        /\b(import\s*\(\s*)(["'])(\.\.?\/[^"']+)\2(\s*\))/g,
+        (all, head, q, spec, tail) => (map.has(spec) ? head + q + map.get(spec) + q + tail : all),
+      );
+      const entryUrl = makeBlob(new TextEncoder().encode(code), "text/javascript; charset=utf-8");
+      await import(entryUrl);
+    }
+
+    booted = true;
+  }
+
+  formEl.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    setError("");
+    submitEl.disabled = true;
+    try {
+      const email = emailEl.value.trim();
+      const code = codeEl.value;
+      const res = await origFetch(apiBase + "/unlock", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, code }),
+      });
+      let data = {};
+      try { data = await res.json(); } catch {}
+      if (!res.ok || !data.ok) {
+        setError(data.error || "Access denied");
+        submitEl.disabled = false;
+        return;
+      }
+      const session = {
+        bundleKey: data.bundleKey,
+        mpToken: data.mpToken || "",
+        label: data.label || "Driver",
+      };
+      try {
+        if (rememberEl.checked) localStorage.setItem(STORE_KEY, JSON.stringify(session));
+        else localStorage.removeItem(STORE_KEY);
+      } catch {}
+      await bootApp(session);
+    } catch {
+      setError("Could not unlock right now. Please try again.");
+      submitEl.disabled = false;
+    }
+  });
+
+  // Auto-boot when a saved session exists on this device.
+  (async () => {
+    let saved = null;
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed.bundleKey === "string") saved = parsed;
+      }
+    } catch {}
+    if (!saved) return;
+    submitEl.disabled = true;
+    try {
+      await bootApp(saved);
+    } catch {
+      try { localStorage.removeItem(STORE_KEY); } catch {}
+      submitEl.disabled = false;
+      setError("Session expired — please sign in again.");
+    }
+  })();
+</script>
+</body>
+</html>
