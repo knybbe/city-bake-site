@@ -1,7 +1,7 @@
 {
-  "enabled": true,
+  "enabled": false,
   "title": "Scheduled Maintenance",
-  "message": "Updating high-res city tiles (v2.2.0)",
-  "eta": "2026-12-28T04:08:26Z",
+  "message": "City Bake is temporarily offline while map tiles are being updated.",
+  "eta": null,
   "retryMinutes": 90
 }
